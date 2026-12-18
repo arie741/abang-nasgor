@@ -2,9 +2,12 @@
 
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
-import type { GameCanvasHandle, ResultEvent } from "@/components/GameCanvas";
+import type { GameCanvasHandle } from "@/components/GameCanvas";
+import RecipeBook from "@/components/RecipeBook";
+import FailTracker from "@/components/FailTracker";
+import FinishScreen from "@/components/FinishScreen";
 import type { ActiveOrder, Score } from "@/game/MainScene";
-import type { ItemId } from "@/lib/game-data";
+import { getItem, type ItemId } from "@/lib/game-data";
 
 const GameCanvas = dynamic(() => import("@/components/GameCanvas"), { ssr: false });
 
@@ -13,46 +16,50 @@ export default function Home() {
   const [sequence, setSequence] = useState<ItemId[]>([]);
   const [queue, setQueue] = useState<ActiveOrder[]>([]);
   const [score, setScore] = useState<Score>({ correct: 0, failed: 0 });
-  const [lastResult, setLastResult] = useState<ResultEvent | null>(null);
   const [finished, setFinished] = useState<Score | null>(null);
 
+  const activeOrder = queue[0];
+
   return (
-    <div className="flex flex-col items-center gap-4 bg-zinc-50 p-8 font-sans dark:bg-black">
+    <div className="flex min-h-screen flex-col items-center gap-4 bg-zinc-50 p-8 font-sans dark:bg-black dark:text-zinc-50">
       <h1 className="text-2xl font-semibold">Abang Nasgor</h1>
 
-      <GameCanvas
-        ref={canvasRef}
-        onSequenceChange={setSequence}
-        onQueueChange={setQueue}
-        onResult={(result) => {
-          setLastResult(result);
-          setScore(result.score);
-        }}
-        onFinish={setFinished}
-      />
+      <RecipeBook />
 
-      <div className="flex w-full max-w-[800px] flex-col gap-2 text-sm">
-        <p>Sequence: {sequence.join(" > ") || "(empty)"}</p>
-        <p>
-          Active order: {queue[0] ? queue[0].recipeName : "(none yet)"} — queued: {queue.length}
-        </p>
-        <p>
-          Score: {score.correct} correct / {score.failed} failed
-        </p>
-        {lastResult && <p>Last serve: {lastResult.correct ? "correct!" : "failed"}</p>}
-        {finished && (
-          <p className="font-semibold">
-            Shift ended — final score: {finished.correct} correct / {finished.failed} failed
-          </p>
-        )}
+      <div className="flex w-full max-w-[800px] items-center justify-between text-sm">
+        <span>
+          Order up: <strong>{activeOrder ? activeOrder.recipeName : "—"}</strong>
+          {queue.length > 1 && ` (+${queue.length - 1} waiting)`}
+        </span>
+        <span>
+          {score.correct} correct / {score.failed} failed
+        </span>
       </div>
+
+      <div className="relative">
+        <GameCanvas
+          ref={canvasRef}
+          onSequenceChange={setSequence}
+          onQueueChange={setQueue}
+          onResult={(result) => setScore(result.score)}
+          onFinish={setFinished}
+        />
+        {finished && <FinishScreen score={finished} />}
+      </div>
+
+      <p className="w-full max-w-[800px] text-sm">
+        Sequence: {sequence.length ? sequence.map((id) => getItem(id).glyph).join(" > ") : "—"}
+      </p>
 
       <button
         onClick={() => canvasRef.current?.serve()}
-        className="rounded-full bg-foreground px-6 py-2 font-medium text-background"
+        disabled={!activeOrder}
+        className="rounded-full bg-foreground px-6 py-2 font-medium text-background disabled:opacity-40"
       >
         Serve
       </button>
+
+      <FailTracker count={score.failed} />
     </div>
   );
 }
