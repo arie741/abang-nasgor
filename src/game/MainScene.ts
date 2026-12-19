@@ -82,6 +82,11 @@ export class MainScene extends Phaser.Scene {
     this.bridge.emit("sequenceChange", [...this.sequence]);
   }
 
+  resetSequence() {
+    this.sequence = [];
+    this.bridge.emit("sequenceChange", []);
+  }
+
   private tick() {
     this.elapsedSeconds += 1;
     for (const order of this.pendingOrders) {
