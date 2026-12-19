@@ -51,13 +51,22 @@ export default function Home() {
         Sequence: {sequence.length ? sequence.map((id) => getItem(id).glyph).join(" > ") : "—"}
       </p>
 
-      <button
-        onClick={() => canvasRef.current?.serve()}
-        disabled={!activeOrder}
-        className="rounded-full bg-foreground px-6 py-2 font-medium text-background disabled:opacity-40"
-      >
-        Serve
-      </button>
+      <div className="flex gap-3">
+        <button
+          onClick={() => canvasRef.current?.reset()}
+          disabled={!sequence.length}
+          className="rounded-full border border-zinc-400 px-6 py-2 font-medium disabled:opacity-40 dark:border-zinc-600"
+        >
+          Reset
+        </button>
+        <button
+          onClick={() => canvasRef.current?.serve()}
+          disabled={!activeOrder}
+          className="rounded-full bg-foreground px-6 py-2 font-medium text-background disabled:opacity-40"
+        >
+          Serve
+        </button>
+      </div>
 
       <FailTracker count={score.failed} />
     </div>

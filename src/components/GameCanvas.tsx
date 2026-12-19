@@ -7,6 +7,7 @@ import type { ItemId } from "@/lib/game-data";
 
 export interface GameCanvasHandle {
   serve: () => void;
+  reset: () => void;
 }
 
 export interface ResultEvent {
@@ -34,6 +35,7 @@ const GameCanvas = forwardRef<GameCanvasHandle, GameCanvasProps>(function GameCa
 
   useImperativeHandle(ref, () => ({
     serve: () => sceneRef.current?.serve(),
+    reset: () => sceneRef.current?.resetSequence(),
   }));
 
   useEffect(() => {
