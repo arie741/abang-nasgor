@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { RECIPES, getItem } from "@/lib/game-data";
 
 export default function RecipeBook() {
@@ -12,14 +13,14 @@ export default function RecipeBook() {
         {open ? "▾" : "▸"} Recipes
       </button>
       {open && (
-        <ul className="mt-2 flex flex-col gap-1">
+        <ul className="mt-2 flex flex-col gap-2">
           {RECIPES.map((recipe) => (
-            <li key={recipe.id}>
-              <span className="font-medium">{recipe.name}:</span>{" "}
+            <li key={recipe.id} className="flex items-center gap-1">
+              <span className="mr-1 font-medium">{recipe.name}:</span>
               {recipe.steps.map((step, i) => (
-                <span key={i}>
-                  {getItem(step).glyph}
-                  {i < recipe.steps.length - 1 && " > "}
+                <span key={i} className="flex items-center gap-1">
+                  <Image src={getItem(step).sprite} alt={getItem(step).name} width={24} height={24} className="object-contain" />
+                  {i < recipe.steps.length - 1 && <span>{">"}</span>}
                 </span>
               ))}
             </li>
