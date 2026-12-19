@@ -9,20 +9,19 @@ export type ItemId =
 export interface GameItem {
   id: ItemId;
   name: string;
-  // shortcut: emoji glyphs stand in for downloaded art, upgrade by swapping to real sprite keys/paths in MainScene's texture loader
-  glyph: string;
+  sprite: string;
 }
 
 export const EQUIPMENT: GameItem[] = [
-  { id: "wok", name: "Wok", glyph: "🥘" },
-  { id: "spatula", name: "Spatula", glyph: "🥄" },
+  { id: "wok", name: "Wok", sprite: "/assets/04_wok.png" },
+  { id: "spatula", name: "Spatula", sprite: "/assets/06_spatula.png" },
 ];
 
 export const INGREDIENTS: GameItem[] = [
-  { id: "egg", name: "Egg", glyph: "🥚" },
-  { id: "rice", name: "Rice", glyph: "🍚" },
-  { id: "soySauce", name: "Soy Sauce", glyph: "🍶" },
-  { id: "salt", name: "Salt", glyph: "🧂" },
+  { id: "egg", name: "Egg", sprite: "/assets/03_egg.png" },
+  { id: "rice", name: "Rice", sprite: "/assets/01_rice.png" },
+  { id: "soySauce", name: "Soy Sauce", sprite: "/assets/05_soy_sauce.png" },
+  { id: "salt", name: "Salt", sprite: "/assets/02_salt.png" },
 ];
 
 export const ALL_ITEMS: GameItem[] = [...EQUIPMENT, ...INGREDIENTS];

@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useRef, useState } from "react";
 import type { GameCanvasHandle } from "@/components/GameCanvas";
 import RecipeBook from "@/components/RecipeBook";
@@ -47,9 +48,16 @@ export default function Home() {
         {finished && <FinishScreen score={finished} />}
       </div>
 
-      <p className="w-full max-w-[800px] text-sm">
-        Sequence: {sequence.length ? sequence.map((id) => getItem(id).glyph).join(" > ") : "—"}
-      </p>
+      <div className="flex w-full max-w-[800px] items-center gap-1 text-sm">
+        <span>Sequence:</span>
+        {sequence.length ? (
+          sequence.map((id, i) => (
+            <Image key={i} src={getItem(id).sprite} alt={getItem(id).name} width={24} height={24} className="object-contain" />
+          ))
+        ) : (
+          <span>—</span>
+        )}
+      </div>
 
       <div className="flex gap-3">
         <button

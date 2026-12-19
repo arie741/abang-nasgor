@@ -38,6 +38,10 @@ export class MainScene extends Phaser.Scene {
     this.bridge = bridge;
   }
 
+  preload() {
+    for (const item of ALL_ITEMS) this.load.image(item.id, item.sprite);
+  }
+
   create() {
     this.pendingOrders = LEVEL_1_ORDERS.map((o) => ({ ...o, started: false }));
     this.sequence = [];
@@ -60,22 +64,22 @@ export class MainScene extends Phaser.Scene {
 
   private layoutRow(ids: ItemId[], y: number, width: number) {
     const spacing = width / (ids.length + 1);
+    const targetSize = 64;
     ids.forEach((id, i) => {
-      const item = ALL_ITEMS.find((it) => it.id === id)!;
       const x = spacing * (i + 1);
-      const text = this.add
-        .text(x, y, item.glyph, { fontSize: "48px" })
-        .setOrigin(0.5)
-        .setInteractive({ useHandCursor: true });
-      text.on("pointerdown", () => this.clickItem(id, text));
+      const sprite = this.add.image(x, y, id).setInteractive({ useHandCursor: true });
+      const scale = Math.min(targetSize / sprite.width, targetSize / sprite.height);
+      sprite.setScale(scale);
+      sprite.on("pointerdown", () => this.clickItem(id, sprite));
     });
   }
 
-  private clickItem(id: ItemId, target: Phaser.GameObjects.Text) {
+  private clickItem(id: ItemId, target: Phaser.GameObjects.Image) {
     this.sequence.push(id);
+    const baseScale = target.scale;
     this.tweens.add({
       targets: target,
-      scale: { from: 1, to: 1.3 },
+      scale: { from: baseScale, to: baseScale * 1.3 },
       yoyo: true,
       duration: 120,
     });
