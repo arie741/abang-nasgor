@@ -52,6 +52,7 @@ const GameCanvas = forwardRef<GameCanvasHandle, GameCanvasProps>(function GameCa
       height: 360,
       parent: containerRef.current,
       backgroundColor: "#1f2937",
+      audio: { noAudio: true },
       scene,
     });
     sceneRef.current = scene;
